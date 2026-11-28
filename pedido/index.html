@@ -111,7 +111,7 @@ function saveCart(o){ try{ localStorage.setItem(MULTI_KEY, JSON.stringify(o)); }
 function money(n){ return '$'+Number(n||0).toFixed(2); }
 /*JOE-TIER*/
 function tierMap(g){ var m={}; Object.keys(g).forEach(function(b){ var t=null, base=0; g[b].forEach(function(l){ if(l.tier) t=l.tier; base+=(l.p||0)*l.q; }); if(t) m[b]={min:t.min,label:t.label||'SGM',base:base,active:base>=t.min}; }); return m; }
-function unitOf(l,tm){ var t=tm[l.brand]; return (t && t.active && l.p2!=null) ? l.p2 : l.p; }
+function unitOf(l,tm){ if(l.qmin!=null) return (l.p2!=null && l.q>=l.qmin) ? l.p2 : l.p; /* oferta por cantidad del producto (JBL) */ var t=tm[l.brand]; return (t && t.active && l.p2!=null) ? l.p2 : l.p; }
 function tierLine(b,tm){ var t=tm[b]; if(!t) return ''; return t.active ? 'Precio '+t.label+' aplicado en '+b+' (compra desde '+money(t.min)+')' : 'En '+b+': faltan '+money(t.min-t.base)+' para el precio '+t.label+' (compra desde '+money(t.min)+')'; }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
@@ -144,7 +144,7 @@ function render(){
       const u=unitOf(l,tm); const sub=(u||0)*l.q; bTotal+=sub; bUnits+=l.q; gItems++;
       rows+=`<tr>
         <td class="code">${esc(l.cod)}</td>
-        <td>${esc(l.n)}</td>
+        <td>${esc(l.n)}${(l.qmin!=null && l.p2!=null && l.q>=l.qmin)?' <small style="color:#14532d;font-weight:700">· oferta '+l.qmin+'+ u.</small>':''}</td>
         <td class="num"><span class="qty"><button onclick="setQty('${l._key}', ${l.q-1})">−</button><input type="number" min="1" value="${l.q}" onchange="setQty('${l._key}', this.value)"><button onclick="setQty('${l._key}', ${l.q+1})">+</button></span></td>
         <td class="num">${u!=null?money(u):'—'}</td>
         <td class="num">${money(sub)}</td>
